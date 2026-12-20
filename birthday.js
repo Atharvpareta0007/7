@@ -2,15 +2,19 @@
   "use strict";
 
   // Customize your birthday letter message here:
-  const LETTER_MESSAGE = `Dear Nandini,
+  const LETTER_MESSAGE = `Happy Birthday, Nandini Donnn! ❤️😂
 
-Happy Birthday! ✨
+Pata hai, teri ek alag hi personality hai. Teri non-stop bakbak, har doosri baat pe bakchodi, tera insane meme sense aur woh random jokes... honestly, kabhi kabhi samajh nahi aata tu ldki h ya devi . 😂
 
-From those eyes that say more than words ever could, to your iconic pout-paglu moments — you have a way of making everything around you feel brighter and softer.
+And then there's that cute little face and those pretty eyes. Matlab itna sab ek hi insaan mein hona thoda unfair hai, don't you think? 😂
 
-I hope this year brings you endless laughter, all the lilies you love, and every single thing that makes you smile.
+Jokes apart, I genuinely love the way you are. Tera nature, tera humour aur teri woh chhoti-chhoti quirks tujhe genuinely special banati hain. Kabhi change mat hona just to fit into someone else's expectations.
 
-Stay exactly as wonderful as you are. 💜`;
+I hope this year brings you all the happiness, success and beautiful experiences you deserve. May you achieve everything you're working for, laugh a little louder, make more crazy memories and obviously continue annoying everyone with your endless yapping. 😂
+
+Keep being your crazy, adorable self, Nandini Don. I'm genuinely glad I got to know you.
+
+Have the best birthday, cutie! Stay happy, stay crazy and never stop being YOU. ❤️`;
 
   // ---------- 1 & 2. ASCII Pink Stargazer Lily Bouquet + Blue Butterfly ----------
   const petalLayer = document.getElementById("petal-layer");
