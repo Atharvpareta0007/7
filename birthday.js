@@ -489,116 +489,284 @@ Stay exactly as wonderful as you are. 💜`;
     }
   }
 
-  // ---------- 4. Catch the Lilies Mini-Game ----------
-  const gameCanvas = document.getElementById("lily-game");
+  // ---------- 4. Interactive Jigsaw Puzzle Mini-Game ----------
+  const jigsawCanvas = document.getElementById("jigsaw-canvas");
   const gameScoreEl = document.getElementById("game-score");
+  const gameTotalEl = document.getElementById("game-total");
   const gameStartBtn = document.getElementById("game-start");
+  const gamePeekBtn = document.getElementById("game-peek");
   const lockHintEl = document.getElementById("letter-lock-hint");
 
-  if (gameCanvas) {
-    const gctx = gameCanvas.getContext("2d");
-    let gw = 520, gh = 320;
-    let basketX = 260;
-    let score = 0;
-    let running = false;
-    let items = [];
-    let rafId = null;
+  if (jigsawCanvas) {
+    const jctx = jigsawCanvas.getContext("2d");
+    const GRID = 3; // 3x3 = 9 interlocking jigsaw pieces
+    if (gameTotalEl) gameTotalEl.textContent = String(GRID * GRID);
 
-    function sizeGame() {
-      const rect = gameCanvas.getBoundingClientRect();
-      gw = Math.max(280, Math.round(rect.width || 520));
-      gh = 320;
+    let jw = 640, jh = 480;
+    let boardX = 0, boardY = 0, boardSize = 300, cellSize = 100;
+    let pieces = [];
+    let hTabs = []; // horizontal edge tabs between row r and r+1
+    let vTabs = []; // vertical edge tabs between col c and c+1
+    let activePiece = null;
+    let dragOffX = 0, dragOffY = 0;
+    let peeking = false;
+    let solved = false;
+
+    const puzzleImg = new Image();
+    let imgReady = false;
+    puzzleImg.onload = () => { imgReady = true; setupPuzzle(); };
+    puzzleImg.onerror = () => {
+      if (!puzzleImg.dataset.fallback) {
+        puzzleImg.dataset.fallback = "1";
+        puzzleImg.src = "photos/full.jpg";
+      }
+    };
+    puzzleImg.src = "photos/jigsaw.jpg";
+
+    function sizeJigsaw() {
+      const rect = jigsawCanvas.getBoundingClientRect();
+      jw = Math.max(300, Math.round(rect.width || 640));
+      jh = 480;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      gameCanvas.width = gw * dpr;
-      gameCanvas.height = gh * dpr;
-      gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      basketX = Math.min(gw - 40, Math.max(40, basketX));
+      jigsawCanvas.width = jw * dpr;
+      jigsawCanvas.height = jh * dpr;
+      jctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      boardSize = Math.min(jw * 0.56, jh * 0.72, 330);
+      cellSize = boardSize / GRID;
+      boardX = Math.round((jw - boardSize) / 2);
+      boardY = Math.round((jh - boardSize) / 2);
     }
-    sizeGame();
-    window.addEventListener("resize", sizeGame);
 
-    function drawIdle() {
-      gctx.clearRect(0, 0, gw, gh);
-      gctx.fillStyle = "rgba(248, 200, 220, 0.85)";
-      gctx.font = "14px 'Courier New', monospace";
-      gctx.textAlign = "center";
-      gctx.fillText("Press 'Start Game' to catch lilies 🌸", gw / 2, gh / 2);
+    function traceEdge(ctx, x1, y1, x2, y2, tab) {
+      if (tab === 0) {
+        ctx.lineTo(x2, y2);
+        return;
+      }
+      const dx = x2 - x1, dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      const ux = dx / len, uy = dy / len;
+      const nx = -uy * tab, ny = ux * tab; // perpendicular normal
+      const tSize = len * 0.22;
+
+      const p1x = x1 + dx * 0.36, p1y = y1 + dy * 0.36;
+      const p2x = x1 + dx * 0.64, p2y = y1 + dy * 0.64;
+      const midX = (x1 + x2) / 2 + nx * tSize;
+      const midY = (y1 + y2) / 2 + ny * tSize;
+
+      ctx.lineTo(p1x, p1y);
+      ctx.bezierCurveTo(
+        p1x - ux * tSize * 0.35 + nx * tSize * 0.35, p1y - uy * tSize * 0.35 + ny * tSize * 0.35,
+        midX - ux * tSize * 0.65, midY - uy * tSize * 0.65,
+        midX, midY
+      );
+      ctx.bezierCurveTo(
+        midX + ux * tSize * 0.65, midY + uy * tSize * 0.65,
+        p2x + ux * tSize * 0.35 + nx * tSize * 0.35, p2y + uy * tSize * 0.35 + ny * tSize * 0.35,
+        p2x, p2y
+      );
+      ctx.lineTo(x2, y2);
     }
-    drawIdle();
 
-    function moveBasket(clientX) {
-      const rect = gameCanvas.getBoundingClientRect();
-      basketX = Math.max(36, Math.min(gw - 36, clientX - rect.left));
+    function tracePiecePath(ctx, px, py, size, top, right, bottom, left) {
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      traceEdge(ctx, px, py, px + size, py, top);
+      traceEdge(ctx, px + size, py, px + size, py + size, right);
+      traceEdge(ctx, px + size, py + size, px, py + size, bottom);
+      traceEdge(ctx, px, py + size, px, py, left);
+      ctx.closePath();
     }
-    gameCanvas.addEventListener("pointermove", (e) => moveBasket(e.clientX));
-    gameCanvas.addEventListener("touchmove", (e) => {
-      if (e.touches[0]) moveBasket(e.touches[0].clientX);
-    }, { passive: true });
 
-    function loop() {
-      if (!running) return;
-      gctx.clearRect(0, 0, gw, gh);
+    function setupPuzzle() {
+      sizeJigsaw();
+      solved = false;
+      pieces = [];
+      hTabs = Array.from({ length: GRID - 1 }, () =>
+        Array.from({ length: GRID }, () => (Math.random() < 0.5 ? 1 : -1))
+      );
+      vTabs = Array.from({ length: GRID }, () =>
+        Array.from({ length: GRID - 1 }, () => (Math.random() < 0.5 ? 1 : -1))
+      );
 
-      if (Math.random() < 0.045) {
-        items.push({
-          x: 24 + Math.random() * (gw - 48),
-          y: -18,
-          vy: 2.1 + Math.random() * 2.0,
-          glyph: Math.random() < 0.25 ? "💜" : "🌸"
-        });
+      for (let r = 0; r < GRID; r++) {
+        for (let c = 0; c < GRID; c++) {
+          const top = r === 0 ? 0 : -hTabs[r - 1][c];
+          const bottom = r === GRID - 1 ? 0 : hTabs[r][c];
+          const left = c === 0 ? 0 : -vTabs[r][c - 1];
+          const right = c === GRID - 1 ? 0 : vTabs[r][c];
+
+          // Scatter around left/right/bottom margins outside the board
+          let sx, sy;
+          const idx = r * GRID + c;
+          if (idx % 2 === 0 && boardX > cellSize + 18) {
+            sx = 14 + Math.random() * Math.max(8, boardX - cellSize - 24);
+            sy = 24 + Math.random() * Math.max(20, jh - cellSize - 48);
+          } else if (jw - (boardX + boardSize) > cellSize + 18) {
+            sx = boardX + boardSize + 14 + Math.random() * Math.max(8, jw - (boardX + boardSize) - cellSize - 24);
+            sy = 24 + Math.random() * Math.max(20, jh - cellSize - 48);
+          } else {
+            sx = 16 + Math.random() * Math.max(20, jw - cellSize - 32);
+            sy = (idx < 5 ? 12 : jh - cellSize - 16);
+          }
+
+          pieces.push({
+            r, c, top, right, bottom, left,
+            x: sx, y: sy,
+            targetX: boardX + c * cellSize,
+            targetY: boardY + r * cellSize,
+            locked: false,
+          });
+        }
+      }
+      if (gameScoreEl) gameScoreEl.textContent = "0";
+      drawJigsaw();
+    }
+
+    function drawCroppedImage(ctx, x, y, w, h) {
+      const iw = puzzleImg.width, ih = puzzleImg.height;
+      const side = Math.min(iw, ih);
+      const sx = (iw - side) / 2;
+      const sy = (ih - side) / 2;
+      ctx.drawImage(puzzleImg, sx, sy, side, side, x, y, w, h);
+    }
+
+    function drawJigsaw() {
+      jctx.clearRect(0, 0, jw, jh);
+
+      // Board guide frame
+      jctx.save();
+      jctx.strokeStyle = solved ? "rgba(255, 122, 184, 0.85)" : "rgba(255, 122, 184, 0.35)";
+      jctx.lineWidth = solved ? 2.5 : 1.5;
+      jctx.strokeRect(boardX, boardY, boardSize, boardSize);
+
+      if (imgReady && peeking) {
+        jctx.globalAlpha = 0.85;
+        drawCroppedImage(jctx, boardX, boardY, boardSize, boardSize);
+        jctx.globalAlpha = 1;
       }
 
-      // Draw basket
-      gctx.fillStyle = "#e5b8ff";
-      gctx.beginPath();
-      gctx.roundRect(basketX - 36, gh - 34, 72, 16, 8);
-      gctx.fill();
-      gctx.fillStyle = "#171120";
-      gctx.font = "bold 11px 'Courier New', monospace";
-      gctx.textAlign = "center";
-      gctx.fillText("NANDINI", basketX, gh - 22);
+      // Faint grid lines
+      if (!solved) {
+        jctx.strokeStyle = "rgba(194, 24, 91, 0.16)";
+        jctx.lineWidth = 1;
+        for (let i = 1; i < GRID; i++) {
+          jctx.beginPath();
+          jctx.moveTo(boardX + i * cellSize, boardY);
+          jctx.lineTo(boardX + i * cellSize, boardY + boardSize);
+          jctx.stroke();
+          jctx.beginPath();
+          jctx.moveTo(boardX, boardY + i * cellSize);
+          jctx.lineTo(boardX + boardSize, boardY + i * cellSize);
+          jctx.stroke();
+        }
+      }
+      jctx.restore();
 
-      // Update items
-      gctx.font = "22px serif";
-      for (let i = items.length - 1; i >= 0; i--) {
-        const it = items[i];
-        it.y += it.vy;
-        gctx.fillText(it.glyph, it.x, it.y);
+      if (!imgReady) return;
 
-        if (it.y >= gh - 42 && it.y <= gh - 14 && Math.abs(it.x - basketX) < 42) {
-          items.splice(i, 1);
-          score++;
-          if (gameScoreEl) gameScoreEl.textContent = String(score);
-          if (score >= 10) {
-            running = false;
-            spawnPetals(24);
-            if (lockHintEl) lockHintEl.textContent = "Unlocked with 10 lilies! Tap to read 🌸";
-            gctx.clearRect(0, 0, gw, gh);
-            gctx.fillStyle = "#f8c8dc";
-            gctx.font = "bold 16px 'Courier New', monospace";
-            gctx.fillText("You caught 10 lilies! Scroll down for your letter 💌", gw / 2, gh / 2);
-            if (gameStartBtn) gameStartBtn.textContent = "Play Again";
-            return;
-          }
-        } else if (it.y > gh + 20) {
-          items.splice(i, 1);
+      // Draw locked pieces first, then unlocked pieces
+      const ordered = [...pieces.filter((p) => p.locked), ...pieces.filter((p) => !p.locked)];
+      for (const p of ordered) {
+        jctx.save();
+        tracePiecePath(jctx, p.x, p.y, cellSize, p.top, p.right, p.bottom, p.left);
+        if (!p.locked) {
+          jctx.shadowColor = "rgba(0,0,0,0.65)";
+          jctx.shadowBlur = 10;
+        }
+        jctx.clip();
+
+        // Draw the full image aligned to this piece's current offset
+        const imgOriginX = p.x - p.c * cellSize;
+        const imgOriginY = p.y - p.r * cellSize;
+        drawCroppedImage(jctx, imgOriginX, imgOriginY, boardSize, boardSize);
+        jctx.restore();
+
+        // Subtle pink/white piece outline
+        if (!solved) {
+          jctx.save();
+          tracePiecePath(jctx, p.x, p.y, cellSize, p.top, p.right, p.bottom, p.left);
+          jctx.strokeStyle = p === activePiece ? "#ff7ab8" : p.locked ? "rgba(255, 199, 226, 0.25)" : "rgba(255, 199, 226, 0.55)";
+          jctx.lineWidth = p === activePiece ? 2 : 1.1;
+          jctx.stroke();
+          jctx.restore();
         }
       }
 
-      rafId = requestAnimationFrame(loop);
+      if (solved) {
+        jctx.fillStyle = "#c2185b";
+        jctx.font = "bold 14px 'Courier New', monospace";
+        jctx.textAlign = "center";
+        jctx.fillText("Solved! Scroll down for your letter 💌", jw / 2, Math.min(jh - 18, boardY + boardSize + 30));
+      }
     }
 
-    if (gameStartBtn) {
-      gameStartBtn.addEventListener("click", () => {
-        if (rafId) cancelAnimationFrame(rafId);
-        score = 0;
-        items = [];
-        running = true;
-        if (gameScoreEl) gameScoreEl.textContent = "0";
-        gameStartBtn.textContent = "Restart";
-        loop();
+    function getPos(e) {
+      const r = jigsawCanvas.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    }
+
+    jigsawCanvas.addEventListener("pointerdown", (e) => {
+      if (solved || !imgReady) return;
+      const pos = getPos(e);
+      for (let i = pieces.length - 1; i >= 0; i--) {
+        const p = pieces[i];
+        if (p.locked) continue;
+        if (pos.x >= p.x - 10 && pos.x <= p.x + cellSize + 10 && pos.y >= p.y - 10 && pos.y <= p.y + cellSize + 10) {
+          activePiece = p;
+          dragOffX = pos.x - p.x;
+          dragOffY = pos.y - p.y;
+          // Bring to front
+          pieces.splice(i, 1);
+          pieces.push(p);
+          jigsawCanvas.setPointerCapture(e.pointerId);
+          drawJigsaw();
+          return;
+        }
+      }
+    });
+
+    jigsawCanvas.addEventListener("pointermove", (e) => {
+      if (!activePiece) return;
+      const pos = getPos(e);
+      activePiece.x = Math.max(4, Math.min(jw - cellSize - 4, pos.x - dragOffX));
+      activePiece.y = Math.max(4, Math.min(jh - cellSize - 4, pos.y - dragOffY));
+      drawJigsaw();
+    });
+
+    function dropPiece() {
+      if (!activePiece) return;
+      const p = activePiece;
+      activePiece = null;
+      if (Math.hypot(p.x - p.targetX, p.y - p.targetY) < Math.max(26, cellSize * 0.28)) {
+        p.x = p.targetX;
+        p.y = p.targetY;
+        p.locked = true;
+        spawnPetals(4);
+      }
+      const lockedCount = pieces.filter((q) => q.locked).length;
+      if (gameScoreEl) gameScoreEl.textContent = String(lockedCount);
+      if (lockedCount === pieces.length) {
+        solved = true;
+        spawnPetals(28);
+        if (lockHintEl) lockHintEl.textContent = "Puzzle solved! Tap to read 🌸";
+      }
+      drawJigsaw();
+    }
+    jigsawCanvas.addEventListener("pointerup", dropPiece);
+    jigsawCanvas.addEventListener("pointercancel", dropPiece);
+
+    if (gameStartBtn) gameStartBtn.addEventListener("click", setupPuzzle);
+    if (gamePeekBtn) {
+      gamePeekBtn.addEventListener("click", () => {
+        peeking = true;
+        drawJigsaw();
+        setTimeout(() => { peeking = false; drawJigsaw(); }, 1500);
       });
     }
+    window.addEventListener("resize", () => {
+      if (imgReady) setupPuzzle();
+    });
   }
 
   // ---------- 5. Sealed Envelope Birthday Letter ----------
@@ -634,4 +802,54 @@ Stay exactly as wonderful as you are. 💜`;
       }
     });
   }
+
+  // ---------- 6. Scroll Progress, Reveal Animations & Subtle Parallax ----------
+  const progressBar = document.getElementById("scroll-progress");
+  const revealTargets = [
+    ...document.querySelectorAll(".hbd-title-wrap, .bouquet-stage, .game-box, .envelope-card, .side-photo")
+  ];
+
+  revealTargets.forEach((el, idx) => {
+    el.classList.add("reveal");
+    if (el.classList.contains("side-photo")) {
+      el.style.transitionDelay = `${(idx % 3) * 110}ms`;
+    }
+  });
+
+  if (revealTargets.length) {
+    const revObs = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("in-view");
+          revObs.unobserve(entry.target);
+        }
+      }
+    }, { threshold: 0.14 });
+    revealTargets.forEach((el) => revObs.observe(el));
+  }
+
+  const leftGallery = document.querySelector(".side-gallery.left");
+  const rightGallery = document.querySelector(".side-gallery.right");
+  const birthdaySection = document.getElementById("birthday");
+
+  function onScroll() {
+    const doc = document.documentElement;
+    const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+    if (progressBar) {
+      progressBar.style.width = `${Math.min(100, (window.scrollY / maxScroll) * 100)}%`;
+    }
+
+    if (birthdaySection && window.innerWidth > 960) {
+      const rect = birthdaySection.getBoundingClientRect();
+      const offset = (window.innerHeight * 0.5 - (rect.top + rect.height * 0.5)) * 0.06;
+      if (leftGallery) leftGallery.style.transform = `translateY(${offset.toFixed(1)}px)`;
+      if (rightGallery) rightGallery.style.transform = `translateY(${(-offset).toFixed(1)}px)`;
+    } else {
+      if (leftGallery) leftGallery.style.transform = "";
+      if (rightGallery) rightGallery.style.transform = "";
+    }
+  }
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
 })();

@@ -1,14 +1,14 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 :root {
-  --bg: #050507;
-  --surface: rgba(20, 12, 18, 0.82);
-  --border: rgba(255, 122, 184, 0.24);
-  --text: #fff5fa;
-  --muted: #c9a7ba;
-  --accent: #ff7ab8;
-  --accent-warm: #ffc7e2;
-  --accent-deep: #ff3d94;
+  --bg: #fff0f6;
+  --surface: rgba(255, 255, 255, 0.82);
+  --border: rgba(219, 68, 138, 0.25);
+  --text: #591638;
+  --muted: #9e4b73;
+  --accent: #e83e8c;
+  --accent-warm: #c2185b;
+  --accent-deep: #ad1457;
   --gold: #f7d68a;
   --mono: 'Courier New', ui-monospace, Menlo, monospace;
   --script: 'Great Vibes', 'Snell Roundhand', 'Brush Script MT', cursive;
@@ -101,11 +101,11 @@ body[data-theme="paper"] {
   align-items: center;
   justify-content: center;
   gap: 24px;
-  border-top: 1px solid rgba(255, 122, 184, 0.1);
+  border-top: 1px solid rgba(232, 62, 140, 0.14);
   background:
-    radial-gradient(ellipse at 50% 18%, rgba(255, 77, 158, 0.13), transparent 60%),
-    radial-gradient(ellipse at 82% 82%, rgba(255, 168, 210, 0.08), transparent 55%),
-    var(--bg);
+    radial-gradient(ellipse at 50% 18%, rgba(255, 182, 217, 0.55), transparent 65%),
+    radial-gradient(ellipse at 82% 82%, rgba(255, 209, 230, 0.6), transparent 60%),
+    linear-gradient(180deg, #fff5f9 0%, #ffe6f1 50%, #ffd9ea 100%);
 }
 
 .chapter-tag {
@@ -139,11 +139,11 @@ body[data-theme="paper"] {
   font-size: clamp(56px, 9.5vw, 108px);
   line-height: 1.08;
   letter-spacing: 0.02em;
-  background: linear-gradient(135deg, #ffe0f0 0%, #ff8cc6 48%, #ff479b 100%);
+  background: linear-gradient(135deg, #b8145f 0%, #e83e8c 50%, #ff6aa8 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 0 22px rgba(255, 92, 168, 0.55));
+  filter: drop-shadow(0 4px 16px rgba(232, 62, 140, 0.28));
 }
 
 .hbd-name {
@@ -151,10 +151,8 @@ body[data-theme="paper"] {
   font-weight: 700;
   font-size: clamp(48px, 7.8vw, 88px);
   line-height: 1.05;
-  color: #ffc2e2;
-  text-shadow:
-    0 0 16px rgba(255, 110, 180, 0.7),
-    0 0 38px rgba(255, 61, 148, 0.45);
+  color: #c2185b;
+  text-shadow: 0 4px 20px rgba(232, 62, 140, 0.25);
 }
 
 .bouquet-layout {
@@ -176,9 +174,9 @@ body[data-theme="paper"] {
   width: min(190px, 100%);
   padding: 7px 7px 18px;
   border-radius: 14px;
-  background: #140b12;
-  border: 1px solid rgba(255, 122, 184, 0.3);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6), 0 0 24px rgba(255, 77, 158, 0.12);
+  background: #ffffff;
+  border: 1px solid rgba(232, 62, 140, 0.22);
+  box-shadow: 0 12px 30px rgba(180, 40, 105, 0.14);
   transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
 }
 
@@ -260,23 +258,23 @@ body[data-theme="paper"] {
   width: 100%;
   padding: 12px 16px;
   border-radius: 12px;
-  border: 1px dashed rgba(255, 122, 184, 0.35);
-  background: rgba(20, 10, 16, 0.72);
+  border: 1px dashed rgba(255, 122, 184, 0.4);
+  background: rgba(255, 240, 246, 0.94);
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
   font-size: 13.5px;
   line-height: 1.5;
-  color: var(--accent-warm);
+  color: #88144a;
 }
 
 .btn-glow {
   padding: 11px 24px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 122, 184, 0.55);
-  background: rgba(255, 77, 158, 0.14);
-  color: var(--text);
+  border: 1px solid rgba(232, 62, 140, 0.45);
+  background: rgba(255, 182, 217, 0.45);
+  color: #7a1242;
   font: 700 12.5px/1 var(--mono);
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -285,8 +283,8 @@ body[data-theme="paper"] {
 }
 
 .btn-glow:hover {
-  background: rgba(255, 77, 158, 0.28);
-  box-shadow: 0 0 26px rgba(255, 92, 168, 0.45);
+  background: rgba(255, 130, 188, 0.65);
+  box-shadow: 0 6px 22px rgba(232, 62, 140, 0.25);
   transform: translateY(-1px);
 }
 
@@ -327,17 +325,18 @@ body[data-theme="paper"] {
   pointer-events: none;
 }
 
-/* ---------- Chapter 4: Catch the Lilies Mini-Game ---------- */
+/* ---------- Jigsaw Puzzle Mini-Game ---------- */
 .game-box {
-  width: min(560px, 94vw);
+  width: min(680px, 95vw);
   padding: 18px;
   border-radius: 22px;
   border: 1px solid var(--border);
   background: var(--surface);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65), 0 0 40px rgba(255, 77, 158, 0.1);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
 }
 
 .game-hud {
@@ -349,14 +348,29 @@ body[data-theme="paper"] {
   color: var(--accent-warm);
 }
 
-#lily-game {
+.game-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-sm {
+  padding: 8px 16px;
+  font-size: 11.5px;
+}
+
+#jigsaw-canvas {
   width: 100%;
-  height: 320px;
+  height: 480px;
   border-radius: 14px;
-  background: radial-gradient(circle at 50% 20%, #15101d, #060509);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  cursor: none;
+  background: radial-gradient(circle at 50% 35%, #fff7fa, #ffe4ef);
+  border: 1px solid rgba(232, 62, 140, 0.22);
+  cursor: grab;
   touch-action: none;
+  display: block;
+}
+
+#jigsaw-canvas:active {
+  cursor: grabbing;
 }
 
 /* ---------- Chapter 5: Sealed Envelope Letter ---------- */
@@ -372,9 +386,9 @@ body[data-theme="paper"] {
   width: 100%;
   padding: 32px 26px;
   border-radius: 20px;
-  border: 1px solid var(--border);
-  background: linear-gradient(160deg, rgba(28, 20, 36, 0.9), rgba(11, 9, 16, 0.95));
-  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+  border: 1px solid rgba(232, 62, 140, 0.28);
+  background: linear-gradient(160deg, #ffffff, #ffeaf3);
+  box-shadow: 0 20px 55px rgba(180, 40, 105, 0.14);
   text-align: center;
   cursor: pointer;
   transition: transform 0.25s ease, border-color 0.25s ease;
@@ -405,6 +419,41 @@ body[data-theme="paper"] {
   margin-top: 18px;
   color: var(--accent-warm);
   font-weight: 700;
+}
+
+/* ---------- Scroll Progress Bar & Scroll Reveal ---------- */
+#scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0%;
+  z-index: 80;
+  background: linear-gradient(90deg, #ff8ec4, #e83e8c, #ff6aa8);
+  box-shadow: 0 0 12px rgba(232, 62, 140, 0.65);
+  pointer-events: none;
+  transition: width 0.08s linear;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(34px) scale(0.97);
+  transition:
+    opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal.in-view {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 
 /* ---------- Falling Petals Layer ---------- */

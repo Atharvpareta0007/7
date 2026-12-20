@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <div id="scroll-progress" aria-hidden="true"></div>
   <div id="petal-layer" aria-hidden="true"></div>
 
   <!-- Hero: Living ASCII Portrait of Her Eyes -->
@@ -56,14 +57,17 @@
     <a class="scroll-cue" href="#game-section" aria-label="Scroll down">↓</a>
   </section>
 
-  <!-- Mini-Game (Catch the Lilies) -->
+  <!-- Mini-Game (Jigsaw Puzzle) -->
   <section id="game-section" class="chapter">
     <div class="game-box">
       <div class="game-hud">
-        <span>Lilies: <strong id="game-score">0</strong> / 10</span>
-        <button id="game-start" class="btn-glow" type="button">Play</button>
+        <span>Pieces: <strong id="game-score">0</strong> / <strong id="game-total">9</strong></span>
+        <div class="game-actions">
+          <button id="game-peek" class="btn-glow btn-sm" type="button">Peek</button>
+          <button id="game-start" class="btn-glow btn-sm" type="button">Shuffle</button>
+        </div>
       </div>
-      <canvas id="lily-game"></canvas>
+      <canvas id="jigsaw-canvas" aria-label="Interactive Jigsaw Puzzle"></canvas>
     </div>
   </section>
 
