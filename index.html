@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Happy Birthday Nandini ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="petal-layer" aria-hidden="true"></div>
+
+  <!-- Hero: Living ASCII Portrait of Her Eyes -->
+  <section id="hero">
+    <canvas id="portrait" aria-label="An animated portrait drawn with ASCII characters"></canvas>
+    <a class="scroll-cue" href="#birthday" aria-label="Scroll down">↓</a>
+  </section>
+
+  <!-- Calligraphic Pink Happy Birthday Nandini + 3D ASCII Lily Bouquet -->
+  <section id="birthday" class="chapter">
+    <div class="hbd-title-wrap">
+      <h1 class="hbd-calligraphy">Happy Birthday</h1>
+      <div class="hbd-name">Nandini</div>
+    </div>
+
+    <div class="bouquet-layout">
+      <div class="side-gallery left">
+        <div class="side-photo tilt-l1"><img src="photos/full.jpg" alt="Nandini" loading="lazy" /></div>
+        <div class="side-photo tilt-l2"><img src="photos/2.png" alt="Nandini" loading="lazy" /></div>
+        <div class="side-photo tilt-l3"><img src="photos/3.png" alt="Nandini" loading="lazy" /></div>
+      </div>
+
+      <div class="bouquet-stage">
+        <canvas id="lily-bouquet-canvas" aria-label="Interactive 3D ASCII Pink Lily Bouquet"></canvas>
+
+        <div id="lily-note" class="lily-note-box">
+          Drag to rotate · Tap to bloom 🌸
+        </div>
+
+        <button id="bloom-all" class="btn-glow" type="button">Bloom All 🌸</button>
+      </div>
+
+      <div class="side-gallery right">
+        <div class="side-photo tilt-r1"><img src="photos/4.png" alt="Nandini" loading="lazy" /></div>
+        <div class="side-photo tilt-r2"><img src="photos/5.png" alt="Nandini" loading="lazy" /></div>
+        <div class="side-photo tilt-r3"><img src="photos/6.png" alt="Nandini" loading="lazy" /></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Full-Page Living ASCII Portrait (Pout) -->
+  <section id="pout-section">
+    <canvas id="pout-portrait" aria-label="Animated ASCII pout portrait of Nandini"></canvas>
+    <a class="scroll-cue" href="#game-section" aria-label="Scroll down">↓</a>
+  </section>
+
+  <!-- Mini-Game (Catch the Lilies) -->
+  <section id="game-section" class="chapter">
+    <div class="game-box">
+      <div class="game-hud">
+        <span>Lilies: <strong id="game-score">0</strong> / 10</span>
+        <button id="game-start" class="btn-glow" type="button">Play</button>
+      </div>
+      <canvas id="lily-game"></canvas>
+    </div>
+  </section>
+
+  <!-- Birthday Letter -->
+  <section id="letter-section" class="chapter">
+    <div class="envelope-wrap">
+      <div id="envelope-card" class="envelope-card" role="button" tabindex="0">
+        <div id="envelope-closed">
+          <div style="font-size: 34px; margin-bottom: 10px;">💌</div>
+          <div style="font-size: 16px; color: var(--accent-warm); margin-bottom: 6px;">Tap to open</div>
+          <div id="letter-lock-hint" style="font-size: 12px; color: var(--muted);">For Nandini</div>
+        </div>
+        <div id="envelope-open" hidden>
+          <div id="letter-body" class="letter-text"></div>
+          <div class="letter-sign">— Happy Birthday, Nandini 🌸</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Shown only when no photo is embedded yet -->
+  <div id="welcome" hidden>
+    <h1>Animated ASCII Portrait</h1>
+    <p>Turn any photo into a living, breathing portrait made of characters.<br />
+       Your photo stays on your computer: nothing is uploaded.</p>
+    <label class="button">Choose a photo<input id="picker" type="file" accept="image/*" hidden /></label>
+    <p class="small">or drop one anywhere on this page</p>
+  </div>
+
+  <div id="toast" hidden></div>
+
+  <script src="portrait.js"></script>
+  <!-- Your own photo + settings (created by tools/embed-photo.js, never committed) -->
+  <script src="my-portrait.js" onerror="this.remove()"></script>
+  <script src="pout-data.js" onerror="this.remove()"></script>
+  <script src="animated-ascii.js"></script>
+  <script src="birthday.js"></script>
+</body>
+</html>
